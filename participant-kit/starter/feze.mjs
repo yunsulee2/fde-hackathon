@@ -10,6 +10,8 @@ const FACTORIES = [
   { code: "FAC-KR1", region: "KR", keys: ["로웰"] },
   { code: "FAC-KR2", region: "KR", keys: ["솔빛"] },
   { code: "FAC-KR3", region: "KR", keys: ["모아라"] },
+  // 새 공장(인계 후 시즌부터): 샤먼 톈룬복장. 근거: 생산 최동민 연습 견본(厦门天润服装, 款号 TR-KN012)
+  { code: "FAC-CN-TR", region: "CN", keys: ["厦门天润", "天润", "톈룬", "샤먼 톈룬", "厦门"] },
 ];
 export function factoryOf(text) {
   for (const f of FACTORIES) if (f.keys.some((k) => text.includes(k))) return f;
@@ -39,7 +41,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[\s\-_·()（）]/g, 
 
 // 상품별 색상(ERP 옵션 마스터). 서류의 색상이 이 상품에 없으면 그 상품이 아니다
 const SKU_COLORS = {"ST26FAC001": ["버건디", "블랙", "멜란지 그레이", "오트밀"], "ST26FAC002": ["블랙", "아이보리", "네이비"], "ST26FKN001": ["버건디", "차콜", "멜란지 그레이", "아이보리"], "ST26FKN002": ["블랙", "네이비", "오트밀"], "ST26FKN003": ["브라운", "크림", "멜란지 그레이"], "ST26FKN004": ["차콜", "멜란지 그레이"], "ST26FKN005": ["브라운", "차콜"], "ST26FKN006": ["블랙", "크림", "멜란지 그레이"], "ST26FKN007": ["블랙", "아이보리", "네이비", "올리브"], "ST26FKN008": ["차콜", "오트밀"], "ST26FKN009": ["멜란지 그레이", "네이비"], "ST26FKN010": ["블랙", "차콜"], "ST26FKN011": ["블랙", "멜란지 그레이", "아이보리"], "ST26FKN012": ["브라운", "네이비"], "ST26FKN013": ["버건디", "멜란지 그레이", "오트밀"], "ST26FKN014": ["블랙", "크림"], "ST26FOT001": ["블랙", "크림", "올리브"], "ST26FOT002": ["블랙", "차콜", "카키"], "ST26FOT003": ["블랙", "차콜"], "ST26FOT004": ["블랙", "차콜", "네이비"], "ST26FOT005": ["블랙", "아이보리"], "ST26FOT006": ["블랙", "브라운", "크림"], "ST26FOT007": ["네이비", "세이지"], "ST26FOT008": ["버건디", "블랙", "차콜"], "ST26FOT009": ["블랙", "네이비"], "ST26FOT010": ["블랙", "카키"], "ST26FOT011": ["브라운", "네이비"], "ST26FOT012": ["블랙", "브라운", "차콜"], "ST26FOT013": ["블랙", "차콜"], "ST26FOT014": ["블랙", "스카이블루"], "ST26FOT015": ["블랙", "올리브"], "ST26FOT016": ["블랙", "브라운"], "ST26FPT001": ["블랙", "차콜", "카키"], "ST26FPT002": ["블랙", "스카이블루"], "ST26FPT003": ["블랙", "멜란지 그레이", "오트밀"], "ST26FPT004": ["브라운", "차콜"], "ST26FPT005": ["블랙", "차콜"], "ST26FPT006": ["블랙", "올리브"], "ST26FPT007": ["블랙", "스카이블루"], "ST26FPT008": ["블랙", "카키", "올리브"], "ST26FSW001": ["블랙", "멜란지 그레이", "네이비", "오트밀"], "ST26FSW002": ["브라운", "차콜"], "ST26FSW003": ["블랙", "멜란지 그레이", "아이보리"], "ST26FSW004": ["버건디", "멜란지 그레이", "네이비"], "ST26FSW005": ["블랙", "멜란지 그레이", "아이보리"], "ST26FSW006": ["블랙", "아이보리"], "ST26FSW007": ["블랙", "멜란지 그레이", "아이보리"], "ST26FSW008": ["블랙", "차콜"], "ST26FSW009": ["버건디", "네이비"], "ST26FSW010": ["아이보리", "스카이블루"]};
-const COLOR_EN = { BLACK: "블랙", BK: "블랙", CREAM: "크림", OLIVE: "올리브", IVORY: "아이보리", NAVY: "네이비", "GREY MEL": "멜란지 그레이", "GREY MELANGE": "멜란지 그레이", "MELANGE GREY": "멜란지 그레이", "MEL GREY": "멜란지 그레이", CHARCOAL: "차콜", BROWN: "브라운", OATMEAL: "오트밀", BURGUNDY: "버건디", SAGE: "세이지", KHAKI: "카키", "SKY BLUE": "스카이블루", SKYBLUE: "스카이블루", "검정": "블랙", "검정색": "블랙", "갈색": "브라운", "남색": "네이비", "진회색": "차콜", "멜그": "멜란지 그레이" };
+const COLOR_EN = { BLACK: "블랙", BK: "블랙", CREAM: "크림", OLIVE: "올리브", IVORY: "아이보리", NAVY: "네이비", "GREY MEL": "멜란지 그레이", GREY: "멜란지 그레이", GRAY: "멜란지 그레이", GR: "멜란지 그레이", "회색": "멜란지 그레이", "그레이": "멜란지 그레이", "GREY MELANGE": "멜란지 그레이", "MELANGE GREY": "멜란지 그레이", "MEL GREY": "멜란지 그레이", CHARCOAL: "차콜", BROWN: "브라운", OATMEAL: "오트밀", BURGUNDY: "버건디", SAGE: "세이지", KHAKI: "카키", "SKY BLUE": "스카이블루", SKYBLUE: "스카이블루", "검정": "블랙", "검정색": "블랙", "갈색": "브라운", "남색": "네이비", "진회색": "차콜", "멜그": "멜란지 그레이" };
 export function colorKo(c) {
   const t = String(c ?? "").trim();
   return COLOR_EN[t.toUpperCase()] ?? COLOR_EN[t] ?? t;
@@ -80,10 +82,13 @@ function restOk(rest) {
 export function matchProduct(cat, text, fac, { prefix = true, exact = false, loose = false } = {}) {
   const t = norm(text);
   if (!t) return null;
-  // STR-OT001 같은 스타일 번호
-  const sm = String(text).match(/STR-?([A-Z]{2})(\d{3})/i);
+  // 공장 스타일 번호 → 회사 품번: 탄록 STR-OT001 → ST26FOT001(지난 시즌 담당자 기록),
+  // 톈룬 TR-KN012 → ST26FKN012(생산 최동민 연습 견본: 款号 TR-<카테고리코드><번호> → ST26F<카테고리코드><번호>)
+  const sm = String(text).match(/(?:^|[^A-Z])S?TR-?([A-Z]{2})(\d{3})/i);
   if (sm) {
-    const cand = [...cat.ids].filter((id) => id.endsWith(sm[1].toUpperCase() + sm[2]));
+    const code = sm[1].toUpperCase() + sm[2];
+    if (cat.ids.has("ST26F" + code)) return "ST26F" + code;
+    const cand = [...cat.ids].filter((id) => id.endsWith(code));
     return cand.length === 1 ? cand[0] : null;
   }
   const direct = String(text).match(/ST\d{2}F[A-Z]{2}\d{3}/);
@@ -136,7 +141,8 @@ export function parsePL(body) {
   for (const l of lines) {
     if ((m = l.match(/^\s*(?:品名|品名\/Description|Description|Item|품명)\s*[:：]\s*(.+)/i))) res.name = m[1].trim();
     else if ((m = l.match(/품명\(사진 그대로\)\s*[:：]\s*(.+)/))) res.name = m[1].trim();
-    else if ((m = l.match(/^\s*Style(?: No\.?)?\s*[:：]\s*(.+)/i))) res.style = m[1].trim();
+    else if ((m = l.match(/^\s*(?:Style(?: No\.?)?|款号|款號|스타일 ?번호)\s*[:：]\s*(.+)/i))) res.style = m[1].trim().replace(/[.。]+$/, "");
+    if ((m = l.match(/(?:每扎|扎\s*\/|묶음당|1\s*扎\s*=?)\s*(\d+)\s*(?:件|장|pcs)/i))) res.perBundle = +m[1];
     if (/(입고 예정|들어올 날|도착|ETA|ETD|출고일|선적|ship|입고일)/i.test(l) && /\d/.test(l) && !/^\d+,/.test(l)) {
       if (!res.dateLine) res.dateLine = l; else res.dateLine2 = l;
     }
@@ -144,14 +150,17 @@ export function parsePL(body) {
     else if ((m = l.match(/합계\s*[:：]\s*박스\s*(\d+)\s*개/))) res.totalBoxes = +m[1];
     else if ((m = l.match(/^합계,(?:[^,]*,)*?(\d+),?\s*$/))) res.totalBoxes = +m[1];
   }
-  const hdrIdx = lines.findIndex((l) => l.includes(",") && /(COLOR|COLOUR|색상)/i.test(l));
+  const hdrIdx = lines.findIndex((l) => l.includes(",") && /(COLOR|COLOUR|색상|颜色|顏色)/i.test(l));
   if (hdrIdx >= 0) {
     const H = lines[hdrIdx].split(",").map((s) => s.trim().toUpperCase());
-    const fi = (...ks) => H.findIndex((h) => ks.includes(h));
-    const ic = fi("COLOR", "COLOUR", "색상"), is = fi("SIZE", "사이즈"), ib = fi("CTNS", "CARTONS", "박스", "CTN QTY", "CTN"),
+    const fi = (...ks) => H.findIndex((h) => ks.includes(h) || ks.some((k) => /[\u4e00-\u9fff]/.test(k) && h.startsWith(k)));
+    // 톈룬 양식: 颜色,尺码,箱数,扎数,散件 (묶음 수 × 묶음당 장수 + 낱장)
+    const iBundle = fi("扎数", "扎數", "묶음수", "묶음"), iLoose = fi("散件", "낱장");
+    const ic = fi("COLOR", "COLOUR", "색상", "颜色", "顏色"), is = fi("SIZE", "사이즈", "尺码", "尺碼"), ib = fi("CTNS", "CARTONS", "박스", "CTN QTY", "CTN", "箱数", "箱數"),
       ir = fi("REMARK", "NOTE", "비고", "REMARKS"), ip = fi("TTL PCS", "TOTAL PCS", "QTY", "PCS", "수량", "TOTAL QTY"),
       ipc = fi("PCS/CTN", "QTY/CTN", "입수"), inm = fi("품명", "DESCRIPTION"), ist = fi("STYLE", "STYLE NO", "STYLE NO.");
     if (ic < 0 || is < 0) res.bad = true;
+    res.bundleForm = iBundle >= 0;
     for (let i = hdrIdx + 1; i < lines.length; i++) {
       const raw = lines[i];
       if (!raw.includes(",")) continue;
@@ -167,6 +176,11 @@ export function parsePL(body) {
       if (ipc >= 0 && c[ipc] !== "" && c[ipc] != null) row.ppc = Number(c[ipc].replace(/[^\d]/g, ""));
       if (inm >= 0 && c[inm]) row.name = c[inm];
       if (ist >= 0 && c[ist]) row.style = c[ist];
+      if (iBundle >= 0) {
+        const nb = c[iBundle], nl = iLoose >= 0 ? c[iLoose] : "0";
+        if (!/^\d+$/.test(nb ?? "") || !/^\d*$/.test(nl ?? "")) row.unknown = true;
+        else { row.bundles = +nb; row.loose = nl === "" ? 0 : +nl; }
+      }
       res.rows.push(row);
     }
   } else {
@@ -185,7 +199,23 @@ export function parsePL(body) {
   return res;
 }
 
+// 묶음(扎)당 장수. 근거: 생산 최동민 연습 견본 — 니트 한 묶음 = 5장만 확인됨.
+// 다른 카테고리는 서류에 묶음당 장수가 적혀 있을 때만 그 값을 쓰고, 없으면 기록하지 않는다(담당자에게 맡김)
+const PCS_PER_BUNDLE = { KN: 5 };
+function bundleQty(pl, sku) {
+  const cat2 = (sku.match(/^ST\d{2}F([A-Z]{2})/) || [])[1];
+  const per = pl.perBundle || PCS_PER_BUNDLE[cat2];
+  if (!per) return null;
+  let total = 0;
+  for (const r of pl.rows) {
+    if (r.unknown || r.bundles == null) return null;
+    if (r.loose < 0 || r.loose >= per) return null; // 낱장이 한 묶음 이상이면 읽기가 이상하다
+    total += r.bundles * per + r.loose; // 박스 수(箱数)나 발주량이 아니라 묶음 × 묶음당 장수 + 낱장
+  }
+  return total > 0 ? total : null;
+}
 function packedQty(pl, sku) {
+  if (pl.bundleForm) return bundleQty(pl, sku);
   const P = /^ST\d{2}FOT/.test(sku) ? 12 : 40; // 박스당 장수: 아우터 12, 나머지 40 (지난 3시즌 패킹리스트 전부 일치)
   let total = 0, boxes = 0;
   for (const r of pl.rows) {
@@ -224,7 +254,9 @@ function readPackingList(doc, cat, Y) {
   const label = pl.style || [...styles][0] || pl.name || [...names][0];
   const sku = label && matchProduct(cat, label, fac, { exact: true });
   if (!sku) return null;
-  if (colorsFit(sku, pl.rows.map((r) => r.color)) === false) return null;
+  // 이름으로 찾은 상품만 색상으로 다시 확인한다(공장 스타일 번호로 찾은 것은 번호가 근거)
+  const byCode = /(?:^|[^A-Z])S?TR-?[A-Z]{2}\d{3}|ST\d{2}F[A-Z]{2}\d{3}/i.test(label);
+  if (!byCode && colorsFit(sku, pl.rows.map((r) => r.color)) === false) return null;
   const qty = packedQty(pl, sku);
   const date = plDate(pl, fac, Y);
   if (!qty || !date) return null;
@@ -377,11 +409,47 @@ function readLeadtime(doc, cat, baseLt) {
 const DEFECT_MEMO = /(올 ?풀림|실밥|오염|보풀|단추 ?떨어|봉제 ?불량|지퍼 ?불량|구멍|찢어|이염|불량)/;
 const SIZE_MEMO = /(기장|어깨|허리|품이|실측|한 치수|사이즈|크게|작게|큼|작음|타이트)/;
 export const CS_RECLASSIFY = true;
-function readCS(doc, cat) {
+
+// 표시(택·상세) vs 실제 납품 사양이 다른 상품 목록. 근거: 물류·CS 김은솔 「CS 재분류 연습 견본」
+//   가) 택은 순면, 실제 납품 사양서는 혼방, 손님은 촉감이 다르다 → 접수 코드는 단순 변심이어도 표시≠실제라 「불량」
+//   나) 택·실제 모두 순면, 손님은 원하는 촉감이 아니다 → 취향 차이라 단순 변심, CS 기록 안 넣음
+//   규칙: 소재가 바뀌었다는 말이나 고객 표현만으로 불량 처리 금지. 상품·컬러·변경 적용 시점(그 날짜 이후 입고분)을 모두 확인한 경우만 불량
+// 표의 각 줄은 회사 자료로 확인한 불일치다:
+//   ST26FKN006 모헤어 터치 니트 GR(멜란지 그레이): 표시 「모헤어 20% / 아크릴 60% / 나일론 20%」(ERP 옵션 마스터, 시험성적서 KN006 07-28 적합 = 바꾸기 전 로트).
+//   닝보 성화가 8/4부터 GR 원사를 모헤어 15% 대체 원사로 바꿈(dept/공장 회신 캡처 모음/공장회신_캡처모음.md, 08-03 「灰色(GR)马海毛纱线缺货」, 08-04 「GR 대체 원사로 갑니다. 모헤어 15」).
+//   나머지 시험성적서(KN001~008 혼용률, OT001~004 다운, PT002·SW001 견뢰도)는 모두 표시와 결과가 같아 표에 넣지 않았다.
+// switch: 생산에 바뀐 사양이 들어간 날(시즌 달력의 월-일). 그 뒤 처음 들어온 입고(서류함의 패킹리스트로 확인) 이후 접수 건만 해당한다
+export const SPEC_MISMATCH = [
+  { sku: "ST26FKN006", colors: ["멜란지 그레이"], switch: "08-04", label: "모헤어 20%", actual: "모헤어 15% 대체 원사", source: "공장회신_캡처모음 08-04 닝보 성화" },
+];
+// 표시-실제 불일치와 이어지는 상담 내용(소재·촉감·색). 사이즈·배송 이야기는 해당하지 않는다
+const SPEC_MEMO = /(촉감|소재|혼용|재질|원단|모헤어|택|라벨|색|누렇|다르|까슬|따가|얇)/;
+function specDefect(sku, colorText, dateStr, memo, ctx) {
+  if (!dateStr || !SPEC_MEMO.test(memo) || SIZE_MEMO.test(memo)) return false;
+  for (const m of SPEC_MISMATCH) {
+    if (m.sku !== sku) continue;
+    const toks = String(colorText).split(/[\s/(),]+/).filter(Boolean);
+    const hit = m.colors.some((c) => norm(colorText).includes(norm(c)) || toks.some((t) => colorKo(t) === c));
+    if (!hit) continue;
+    if (!ctx.Y) continue;
+    const sw = `${ctx.Y}-${m.switch}`;
+    // 바뀐 사양으로 처음 들어온 날: 서류함 입고 기록 가운데 switch 이후 가장 이른 날. 모르면 판단하지 않는다
+    const ins = (ctx.inboundDates?.[sku] || []).filter((d) => d >= sw).sort();
+    if (!ins.length) continue;
+    if (dateStr >= ins[0]) return true;
+  }
+  return false;
+}
+function readCS(doc, cat, ctx = {}) {
   const get = (k) => (doc.body.match(new RegExp(k + "\\s*[:：]\\s*(.*)")) || [])[1]?.trim() ?? "";
   const prod = get("상품"), code = get("사유코드"), memo = get("상담메모");
+  const when = (get("접수일시").match(/\d{4}-\d{2}-\d{2}/) || [])[0];
   if (!prod) return null;
   let issue = { 사이즈: "size", 불량: "defect", 배송: "delivery" }[code] ?? null;
+  if (!issue && code === "단순 변심") {
+    const sku0 = matchProduct(cat, prod, null, { prefix: true });
+    if (sku0 && specDefect(sku0, prod, when, memo, ctx)) return { doc_id: doc.id, type: "cs", sku_id: sku0, issue: "defect" };
+  }
   if (!issue && code === "단순 변심" && CS_RECLASSIFY) {
     const d = DEFECT_MEMO.test(memo), s = SIZE_MEMO.test(memo);
     if (d && !s) issue = "defect";
@@ -391,6 +459,24 @@ function readCS(doc, cat) {
   const sku = matchProduct(cat, prod, null, { prefix: true });
   if (!sku) return null;
   return { doc_id: doc.id, type: "cs", sku_id: sku, issue };
+}
+
+// 「단순 변심 반품·교환 내역」 모음: 표시-실제 불일치 표에 맞는 줄만 불량으로 넣는다(김은솔 견본 규칙). 나머지 줄은 취향 차이로 보고 넣지 않는다
+function readCSList(doc, cat, ctx) {
+  const lines = doc.body.split(/\r?\n/);
+  const hi = lines.findIndex((l) => /티켓번호,/.test(l) && /상품/.test(l));
+  if (hi < 0) return [];
+  const H = lines[hi].split(",").map((x) => x.trim());
+  const ip = H.indexOf("상품"), id = H.findIndex((h) => /접수일/.test(h)), im = H.findIndex((h) => /메모/.test(h));
+  const out = new Map();
+  for (const l of lines.slice(hi + 1)) {
+    const c = l.split(",").map((x) => x.trim());
+    if (c.length < H.length) continue;
+    const sku = matchProduct(cat, c[ip], null, { prefix: true });
+    const when = ((c[id] || "").match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+    if (sku && specDefect(sku, c[ip], when, c[im] || "", ctx)) out.set(sku, { doc_id: doc.id, type: "cs", sku_id: sku, issue: "defect" });
+  }
+  return [...out.values()];
 }
 
 // ---------- 협찬 ----------
@@ -455,9 +541,10 @@ export function readDoc(doc, ctx) {
   try {
     if (/정산/.test(subj)) { const r = readSettlement(doc); return r ? [r] : []; }
     if (/(입고예정|입고 예정|ASN)/.test(subj) && !/(패킹|PACKING)/i.test(subj)) { const r = readFulfillment(doc, cat, Y, ctx.skus || []); return r ? [r] : []; }
-    if (/(패킹|PACKING)/i.test(subj) || /^PACKING LIST/m.test(doc.body)) { const r = readPackingList(doc, cat, Y); return r ? [r] : []; }
+    if (/(패킹|PACKING|装箱)/i.test(subj) || /(PACKING LIST|装箱单|裝箱單)/i.test(doc.body.slice(0, 200))) { const r = readPackingList(doc, cat, Y); return r ? [r] : []; }
     if (/(지출품의|자금일보|재무|회계)/.test(subj)) return readRate(doc);
-    if (/상담 티켓/.test(subj) || (/티켓번호/.test(doc.body) && /사유코드/.test(doc.body))) { const r = readCS(doc, cat); return r ? [r] : []; }
+    if (/티켓번호,/.test(doc.body) && /(반품|교환|내역)/.test(subj)) return readCSList(doc, cat, ctx);
+    if (/상담 티켓/.test(subj) || (/티켓번호/.test(doc.body) && /사유코드/.test(doc.body))) { const r = readCS(doc, cat, ctx); return r ? [r] : []; }
     if (isExposureDoc(doc)) return readExposure(doc, cat, Y);
     if (/(캡처|위챗|카톡|메신저|메일)/.test(subj)) return readLeadtime(doc, cat, baseLt);
   } catch {
@@ -502,6 +589,17 @@ export function decide({ round, state, skus, base, inbox, fresh, memory }) {
   for (const s of base || []) if (s?.sku_id && s.factory_leadtime_days) baseLt[s.sku_id] = s.factory_leadtime_days;
   for (const s of skus) if (!baseLt[s.sku_id] && s.factory_leadtime_days) baseLt[s.sku_id] = s.factory_leadtime_days;
   const ctx = { cat, Y, baseLt, skus };
+  // CS 재분류용: 지금까지 온 패킹리스트·입고예정에서 상품별 입고 날짜
+  ctx.inboundDates = {};
+  for (const doc of inbox?.docs || []) {
+    let rs = [];
+    try {
+      const subj = doc.subject + " " + doc.from;
+      if (/(패킹|PACKING|装箱)/i.test(subj) || /(PACKING LIST|装箱单)/i.test(doc.body.slice(0, 200))) { const r = readPackingList(doc, cat, Y); if (r) rs = [r]; }
+      else if (/(입고예정|입고 예정|ASN)/.test(subj)) { const r = readFulfillment(doc, cat, Y, skus); if (r) rs = [r]; }
+    } catch {}
+    for (const r of rs) (ctx.inboundDates[r.sku_id] ||= []).push(r.date);
+  }
   const records = [];
   for (const doc of fresh || []) {
     for (const r of readDoc(doc, ctx)) {
