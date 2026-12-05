@@ -32,8 +32,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import "./env.mjs";
 import { Strata } from "./strata.mjs";
+import * as feze from "./feze.mjs";
 
-const SOURCES = ["agent.mjs", "strata.mjs", "env.mjs"]; // 이 프로그램을 이루는 소스 파일. 파일을 나눴으면 여기에 더한다(호출마다 싣는 해시에 든다)
+const SOURCES = ["agent.mjs", "strata.mjs", "env.mjs", "feze.mjs"]; // 이 프로그램을 이루는 소스 파일. 파일을 나눴으면 여기에 더한다(호출마다 싣는 해시에 든다)
 const TABLES = []; // handle이 볼 그 시즌의 표 이름. 예: ["sales_daily"]. 표 목록은 client.yearTables(id). 턴마다 다시 읽는다
 const POLL_MS = 5000; // go: 인계 후 시뮬레이션이 열렸는지 다시 묻는 간격
 const POLL_TIMEOUT_MS = 8000; // go: 열렸는지 묻는 요청 하나를 기다리는 최대 시간(넘으면 끊고 다음 차례에 다시 묻는다)
@@ -142,12 +143,16 @@ export function handle({ round, state, skus, base, tables, inbox, fresh, memory,
   //   reason에 읽은 공문, 날 수, 쓴 숫자를 적는다. 한 줄 예:
   //   actions.push({ type: "reorder_now", sku_id, value: Math.round(daily * (lead + spare) - leftAtExpo), reason: `${doc.id} 노출 ${date}, 공장 ${lead}일, 하루 ${daily}장` })
   // 공장마다 정기 리오더가 그 시즌 안에 들어왔는지는 지난 시즌 state.factories(「지난 시즌」 화면의 「공장별」 표)에서 본다.
-  const records = []; // 형식: [{ doc_id: "D001", type: "<기록 종류>", ...그 종류의 칸 }]. 양식은 inbox.forms
-  const levers = {}; // 형식: { "<정책 key>": <값> }
-  const actions = []; // 형식: [{ type: "<상품별 조치 key>", sku_id: "<SKU>", value: <값>, reason: "<그 조치의 변경 사유(선택)>" }]
-  const handoffs = []; // 형식: [{ doc_id: "D001", owner: "<직원 key>", records: [{ type: "<기록 종류>", "<아는 칸>": <값> }] }]. 담당자는 직원 목록(GET /api/chat/people)과 사내 메신저에서 찾는다
-
-  return { records, levers, actions, handoffs, memory: { seen: [...seen, ...unread.map((doc) => doc.id)] } };
+  const levers = {}; // 회사 전체 정책은 건드리지 않는다(운영 수칙·회사 기본값에 맡긴다)
+  const handoffs = [];
+  let records = [], actions = [], extra = {};
+  try {
+    const out = feze.decide({ round, state, skus: skus ?? [], base: base ?? [], inbox, fresh: fresh ?? [], memory });
+    records = out.records; actions = out.actions; extra = out.memory || {};
+  } catch (e) {
+    records = []; actions = [];
+  }
+  return { records, levers, actions, handoffs, memory: { ...extra, seen: [...seen, ...unread.map((doc) => doc.id)] } };
 }
 
 async function readTable(client, id, table) {
