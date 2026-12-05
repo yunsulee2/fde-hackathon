@@ -582,6 +582,8 @@ function reorderFor(rec, ctx) {
   };
 }
 
+// 검증에서 손해 난 조치 종류(끔)
+const RULES_OFF = new Set((globalThis.process?.env?.FEZE_OFF || "").split(",").filter(Boolean));
 export function decide({ round, state, skus, base, inbox, fresh, memory }) {
   const Y = seasonYear(state);
   const cat = buildCatalog(skus);
@@ -622,6 +624,64 @@ export function decide({ round, state, skus, base, inbox, fresh, memory }) {
       if (a) { actions.push(a); done.add(r.sku_id); }
     }
   }
+  // ---- 상품별 조치 고도화(정책 levers는 건드리지 않는다: 운영 수칙 docs/runbook.json이 정한다) ----
+  // RULES_OFF: 지난 시즌 검증에서 손해 난 규칙을 끈다
+  const sent = { ...(mem.sent || {}) }; // "type|sku" → 마지막으로 보낸 값(같은 값을 다시 보내지 않는다)
+  const put = (type, sku, value, reason) => {
+    if (!allowed.has(type) || RULES_OFF.has(type)) return;
+    const k = type + "|" + sku;
+    if (actions.some((a) => a.type === type && a.sku_id === sku)) return;
+    if (JSON.stringify(sent[k]) === JSON.stringify(value)) return;
+    actions.push({ type, sku_id: sku, value, reason: reason.slice(0, 300) });
+    sent[k] = value;
+  };
+  const start = state?.year?.start;
+  const seasonDays = state?.season_days || 117;
+  const left = Math.max(1, seasonDays - (round?.day || 0));
+  const today = start ? addDays(start, round?.day || 0) : null;
+  const dailyOf = (s) => (s.sold_7d || 0) / Math.max(1, 7 - (s.stockout_days_7d || 0));
+  const sm2 = Object.fromEntries(skus.map((x) => [x.sku_id, x]));
+  const exposed = new Map(records.filter((r) => r.type === "exposure").map((r) => [r.sku_id, r]));
+  // 1) 셀럽 착용·협찬 상품: 검품 우선 + 기획전 제외 + (재고 3일 치 미만이고 21일 안에 들어올 물량이 있으면) 예약 배송
+  for (const [sku, r] of exposed) {
+    const s = sm2[sku]; if (!s || s.scheduled === false) continue;
+    const d = dailyOf(s), cover = d > 0 ? (s.on_hand || 0) / d : Infinity;
+    put("inspect_first", sku, true, `${r.doc_id} 셀럽 착용(${r.kind} ${r.date}): 들어오는 물량 바로 검품`);
+    put("promo", sku, 0, `${r.doc_id} 셀럽 착용(${r.kind} ${r.date}): 수요가 몰릴 상품이라 기획전 할인에서 뺌`);
+    const soon = (s.on_order || []).filter((o) => today && o.ship_date && (Date.parse(o.ship_date) - Date.parse(today)) / 864e5 <= 21);
+    if (cover < 3 && soon.length) put("preorder", sku, true, `${r.doc_id} 셀럽 착용, 재고 ${s.on_hand}장 = ${cover.toFixed(1)}일 치, ${soon[0].ship_date} 입고 ${soon[0].qty}장(21일 이내)`);
+  }
+  // 2) 납기 지연(leadtime 기록): 들어올 물량이 재고 소진일보다 21일 넘게 늦으면 예약 배송 끔
+  for (const r of records.filter((x) => x.type === "leadtime")) {
+    const s = sm2[r.sku_id]; if (!s || !today || exposed.has(r.sku_id)) continue;
+    const d = dailyOf(s); if (d <= 0) continue;
+    const outDay = ((s.on_hand || 0) + (s.in_inspection || 0)) / d;
+    const next = (s.on_order || []).map((o) => o.ship_date).filter(Boolean).sort()[0];
+    const arrive = next ? (Date.parse(next) - Date.parse(today)) / 864e5 : r.leadtime_days + 12;
+    if (arrive - outDay > 21) put("preorder", r.sku_id, false, `${r.doc_id} 납기 ${r.leadtime_days}일로 늦어짐: 재고 ${outDay.toFixed(0)}일 뒤 소진, 입고 ${arrive.toFixed(0)}일 뒤(${(arrive - outDay).toFixed(0)}일 공백 > 21일)`);
+  }
+  // 3) 재고 과다(재고+검품+들어올 물량 ÷ 하루 판매 > 남은 일수 × 1.5): 기획전 참여 1, 정기 리오더 중단
+  if ((round?.day || 0) > 0) for (const s of skus) {
+    if (exposed.has(s.sku_id) || s.scheduled === false || !s.launched) continue;
+    const d = dailyOf(s); if (d <= 0) continue;
+    const stock = (s.on_hand || 0) + (s.in_inspection || 0) + (s.on_order || []).reduce((a, o) => a + (o.qty || 0), 0);
+    const days = stock / d;
+    if (days > left * 1.5) {
+      const why = `재고·입고예정 ${stock}장 ÷ 하루 ${d.toFixed(1)}장 = ${days.toFixed(0)}일 > 남은 ${left}일×1.5`;
+      put("promo", s.sku_id, 1, why + ": 기획전 참여로 소진");
+      put("reorder_scale", s.sku_id, 0, why + ": 정기 리오더 중단");
+    }
+  }
+  // 4) 검품 대기가 있고 창고 재고 3일 치 미만인 잘 팔리는 상품: 검품 우선
+  const ds = skus.map(dailyOf).filter((x) => x > 0).sort((a, b) => b - a);
+  const topCut = ds[Math.floor(ds.length / 4)] ?? Infinity;
+  for (const s of skus) {
+    const d = dailyOf(s);
+    if (!(s.in_inspection > 0) || d <= 0 || d < topCut) continue;
+    const cover = (s.on_hand || 0) / d;
+    if (cover < 3) put("inspect_first", s.sku_id, true, `검품 대기 ${s.in_inspection}장, 창고 ${s.on_hand}장 = ${cover.toFixed(1)}일 치, 하루 ${d.toFixed(1)}장(상위 25%)`);
+  }
+  mem.sent = sent;
   mem.reordered = [...done];
   mem.lt = ltRec;
   return { records, actions, memory: mem };
